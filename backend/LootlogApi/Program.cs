@@ -1,41 +1,34 @@
+using LootlogApi.Models;
+using LootlogApi.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+builder.Services.AddSingleton<LootService>();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+app.MapGet("/api/loots", (string? monsterName, Rarity? rarity, LootService lootService) =>
 {
-    app.MapOpenApi();
-}
+    var results = lootService.GetAll().AsEnumerable();
 
-app.UseHttpsRedirection();
+    if (!string.IsNullOrWhiteSpace(monsterName))
+    {
+        results = results.Where(entry =>
+            entry.MonsterName.Equals(monsterName, StringComparison.OrdinalIgnoreCase));
+    }
 
-var summaries = new[]
+    if (rarity.HasValue)
+    {
+        results = results.Where(entry => entry.Rarity == rarity.Value);
+    }
+
+    return Results.Ok(results.ToList());
+});
+
+app.MapPost("/api/loots", (LootEntry entry, LootService lootService) =>
 {
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
-
-app.MapGet("/weatherforecast", () =>
-{
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
-})
-.WithName("GetWeatherForecast");
+    var created = lootService.Add(entry);
+    return Results.Created($"/api/loots/{created.Id}", created);
+});
 
 app.Run();
-
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}
