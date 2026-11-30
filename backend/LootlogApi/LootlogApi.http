@@ -1,0 +1,11 @@
+@LootlogApi_HostAddress = http://localhost:5073
+
+GET {{LootlogApi_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{LootlogApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
