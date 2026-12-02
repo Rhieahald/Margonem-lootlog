@@ -1,4 +1,4 @@
-# Margonem-lootlog
+# Margonem-lootlog (w trakcie)
 Osobisty system do automatycznego śledzenia bić (*Kill Count*) oraz łupów w grze przeglądarkowej **Margonem**. Projekt łączy skrypt działający w przeglądarce z lokalnym backendem i bazą danych.
 
 ## Architektura projektu
